@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="description" content="RoadSense: a connected pothole detection and management system by Team 3.">
+<title>RoadSense · Pothole Detection Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0c1322; --panel:#101a2e; --line:#1e2b45; --line2:#2a3a5c;
+  --text:#eef2fa; --muted:#8d9bb8; --dim:#5d6b88;
+  --amber:#fbbf24; --amber2:#f59e0b;
+  --s1:#a78bfa; --s2:#f87171; --s3:#38bdf8; --s4:#34d399; --s5:#fb923c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+button{font-family:inherit}
+
+/* ---------- ambient background ---------- */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;opacity:.25;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 18s ease-in-out infinite}
+.orb.a{width:520px;height:520px;background:#1d3a8a;top:-160px;left:-120px}
+.orb.b{width:420px;height:420px;background:#7c4a03;top:120px;right:-140px;animation-delay:-6s}
+.orb.c{width:380px;height:380px;background:#3b1d6e;bottom:-160px;left:30%;animation-delay:-12s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+
+/* ---------- nav ---------- */
+nav.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,20,.7);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.top.scrolled{border-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px Sora;letter-spacing:-.3px;text-decoration:none;color:var(--text)}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--amber),var(--amber2));display:grid;place-items:center;box-shadow:0 0 24px rgba(251,191,36,.35)}
+.mark svg{width:20px;height:20px}
+.brand em{font-style:normal;color:var(--amber)}
+.navlinks{display:flex;gap:6px}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;transition:.2s}
+.navlinks a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 30px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line2);border-radius:999px;
+  font-size:13px;color:var(--muted);background:rgba(255,255,255,.03)}
+.eyebrow .live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.hero h1{font:800 clamp(34px,6.6vw,72px)/1.04 Sora;letter-spacing:-2px;margin:22px auto 0;max-width:900px}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .line:nth-child(2) span{animation-delay:.12s}
+.grad{background:linear-gradient(90deg,var(--amber),#fde68a,var(--amber2),var(--amber));background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s .12s cubic-bezier(.2,.8,.2,1) forwards,shine 6s linear infinite}
+@keyframes rise{to{transform:none}}
+@keyframes shine{to{background-position:300% 0}}
+.sub{color:var(--muted);font-size:clamp(15px,2vw,18px);max-width:640px;margin:20px auto 0;opacity:0;animation:fade .8s .45s forwards}
+.official{margin-top:10px;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);opacity:0;animation:fade .8s .55s forwards}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap;opacity:0;animation:fade .8s .7s forwards}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;
+  cursor:pointer;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.07)}
+.btn.gold{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#1a1200;border:0;box-shadow:0 8px 30px rgba(245,158,11,.3)}
+.btn.gold:hover{box-shadow:0 12px 40px rgba(245,158,11,.45)}
+
+/* ---------- animated road scene ---------- */
+.scene{position:relative;height:190px;margin:46px auto 0;max-width:1000px;border-radius:22px;overflow:hidden;
+  border:1px solid var(--line);background:linear-gradient(180deg,#0d1628 0%,#0d1628 45%,#151d2e 45%);opacity:0;animation:fade 1s .85s forwards}
+.scene .sky-label{position:absolute;top:14px;left:18px;font-size:12px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.asphalt{position:absolute;left:0;right:0;bottom:0;height:55%;background:#1a2233}
+.lane{position:absolute;left:0;right:0;bottom:27%;height:4px;
+  background:repeating-linear-gradient(90deg,var(--amber) 0 40px,transparent 40px 80px);opacity:.75;animation:lane .8s linear infinite}
+@keyframes lane{to{background-position:-80px 0}}
+.kerb{position:absolute;left:0;right:0;bottom:55%;height:4px;background:repeating-linear-gradient(90deg,#e5e7eb 0 20px,#ef4444 20px 40px);opacity:.5;animation:lane .8s linear infinite}
+.pothole{position:absolute;bottom:9%;width:64px;height:16px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 40%,#04070d 30%,#0b1120 60%,#2a3347 100%);animation:hole 4s linear infinite}
+@keyframes hole{from{left:110%}to{left:-12%}}
+.car{position:absolute;left:28%;bottom:16%;width:150px;animation:bump 4s linear infinite}
+@keyframes bump{0%,63%,74%,100%{transform:translateY(0) rotate(0)}66%{transform:translateY(5px) rotate(2deg)}69%{transform:translateY(-4px) rotate(-1.5deg)}71%{transform:translateY(2px)}}
+.car .wheel{transform-origin:center;transform-box:fill-box;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{position:absolute;left:calc(28% + 60px);bottom:56%;width:30px;height:30px;border:2px solid var(--s3);border-radius:50%;opacity:0;animation:wave 4s ease-out infinite}
+.wave.w2{animation-delay:.25s}.wave.w3{animation-delay:.5s}
+@keyframes wave{0%,66%{opacity:0;transform:scale(.3)}68%{opacity:.9}90%,100%{opacity:0;transform:scale(4)}}
+.toast{position:absolute;right:18px;top:16px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;
+  background:rgba(16,26,46,.95);border:1px solid var(--line2);font-size:13px;opacity:0;animation:toast 4s ease infinite}
+.toast b{color:var(--s2)} .toast i{font-style:normal;color:var(--muted);display:block;font-size:12px}
+.toast .ic{width:28px;height:28px;border-radius:8px;background:rgba(248,113,113,.15);display:grid;place-items:center;color:var(--s2);font-weight:800}
+@keyframes toast{0%,66%{opacity:0;transform:translateY(-8px)}70%,92%{opacity:1;transform:none}100%{opacity:0}}
+.car2{position:absolute;bottom:16%;width:110px;opacity:.55;animation:follow 4s linear infinite}
+@keyframes follow{0%{left:-20%}100%{left:-20%}}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:40px auto 0;max-width:1000px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left}
+.stat b{display:block;font:800 30px Sora;letter-spacing:-1px}
+.stat span{color:var(--muted);font-size:13px}
+
+/* ---------- section heads ---------- */
+section.block{padding:90px 0 0}
+.shead{max-width:680px;margin-bottom:34px}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:600}
+.shead h2{font:800 clamp(28px,4.4vw,44px)/1.1 Sora;letter-spacing:-1.2px;margin-top:10px}
+.shead p{color:var(--muted);margin-top:12px;font-size:16px}
+
+/* ---------- journey timeline ---------- */
+.journey{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:46px}
+.track{position:absolute;left:8%;right:8%;top:27px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s3),var(--s4),var(--s5));transition:width 2.2s cubic-bezier(.4,0,.2,1)}
+.journey.in .track i{width:100%}
+.jstop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;color:var(--text);cursor:pointer}
+.jdot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 18px Sora;color:var(--c);
+  background:var(--bg2);border:2px solid var(--c);transition:transform .3s, box-shadow .3s;transform:scale(.6);opacity:0}
+.journey.in .jdot{animation:pop .5s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i) * .3s + .2s)}
+@keyframes pop{to{transform:scale(1);opacity:1}}
+.jstop:hover .jdot{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 18%,transparent),0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.jstop small{font-size:12px;font-weight:600;color:var(--muted);text-align:center;line-height:1.3}
+
+/* ---------- module cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{--mx:50%;--my:50%;position:relative;border-radius:20px;padding:1px;background:var(--line);scroll-margin-top:90px;
+  opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.card.in{opacity:1;transform:none}
+.card::before{content:"";position:absolute;inset:0;border-radius:20px;opacity:0;transition:opacity .3s;
+  background:radial-gradient(400px circle at var(--mx) var(--my),var(--c),transparent 40%)}
+.card:hover::before{opacity:1}
+.inner{position:relative;height:100%;border-radius:19px;background:linear-gradient(180deg,#111c32,#0c1426);padding:24px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.inner::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 10%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.card:hover .inner::after{opacity:1}
+.chead{display:flex;align-items:center;justify-content:space-between}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--c)}
+.num{font:800 42px Sora;color:color-mix(in srgb,var(--c) 22%,transparent);line-height:1}
+.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.icon svg{width:24px;height:24px}
+.card h3{font:700 23px Sora;letter-spacing:-.4px}
+.q{color:var(--text);opacity:.85;font-size:15px}
+.card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.card li{color:var(--muted);font-size:14px;padding-left:22px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:4px;border:2px solid var(--c);opacity:.8}
+.demo{font-size:13px;color:var(--text);background:rgba(255,255,255,.03);border:1px dashed var(--line2);border-radius:12px;padding:10px 12px}
+.demo b{color:var(--amber)}
+.btns{display:flex;gap:10px;margin-top:auto;padding-top:4px}
+.cbtn{flex:1;text-align:center;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;
+  border:1px solid var(--line2);background:transparent;color:var(--text);transition:.2s}
+.cbtn.primary{background:var(--c);border-color:var(--c);color:#0a0f1a}
+.cbtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.card.soon .inner{background:repeating-linear-gradient(135deg,#0e1628 0 14px,#0c1424 14px 28px)}
+.card.soon .cbtn{pointer-events:none;opacity:.45}
+.soonbadge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.soonbadge i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+/* ---------- loop ---------- */
+.loop{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.lcard h4{font:700 18px Sora;margin-bottom:8px}
+.lcard p{color:var(--muted);font-size:15px}
+.lcard p b{color:var(--text)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- team ---------- */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.member{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;transition:transform .3s,border-color .3s}
+.member:hover{transform:translateY(-4px);border-color:var(--amber)}
+.avatar{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font:800 20px Sora;color:#0a0f1a;
+  background:linear-gradient(135deg,var(--a1),var(--a2))}
+.member b{display:block;font-weight:600;font-size:15px}
+.member span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+
+footer{margin-top:90px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- viewer ---------- */
+.viewer{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;
+  clip-path:circle(0% at var(--ox,50%) var(--oy,50%));transition:clip-path .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
+.viewer.open{clip-path:circle(150% at var(--ox,50%) var(--oy,50%));pointer-events:auto}
+.vbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.vbar .title{flex:1;min-width:0;font:700 15px Sora;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar .title span{color:var(--c)}
+.vbar button,.vbar a{padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);
+  font:600 13px Inter;cursor:pointer;text-decoration:none;white-space:nowrap}
+.vbar button:hover,.vbar a:hover{background:rgba(255,255,255,.06)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg2);scrollbar-width:none}
+.tabs button{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:600 12px Inter;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--c);border-color:var(--c);color:#0a0f1a}
+.fwrap{position:relative;flex:1}
+.fwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.loader{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);transition:opacity .4s;z-index:1}
+.loader.hide{opacity:0;pointer-events:none}
+.loader div{width:46px;height:46px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--c);animation:spin .8s linear infinite}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .team{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .navlinks{display:none}
+  .journey{grid-template-columns:repeat(3,1fr);row-gap:22px}
+  .track{display:none}
+  .grid{grid-template-columns:1fr}
+  .loop{grid-template-columns:1fr}
+  .team{grid-template-columns:repeat(2,1fr)}
+  .scene{height:160px}
+  .car{width:120px;left:22%}
+  .wave{left:calc(22% + 48px)}
+  .toast{right:10px;top:10px;font-size:12px}
+  .vbar .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<nav class="top" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1200" stroke-width="2.4" stroke-linecap="round"><path d="M4 20 9 4M20 20 15 4M12 6v2M12 11v2M12 16v2"/></svg></span>
+      Road<em>Sense</em>
+    </a>
+    <div class="navlinks">
+      <a href="#journey">Journey</a>
+      <a href="#modules">Modules</a>
+      <a href="#loop">How it works</a>
+      <a href="#team">Team</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <div class="eyebrow"><span class="live"></span> Design Thinking Project Expo · Team 3</div>
+  <h1>
+    <span class="line"><span>From the first crack</span></span>
+    <span class="line"><span class="grad">to the final fix.</span></span>
+  </h1>
+  <p class="sub">Roads that predict their own damage, warn every driver behind and hold repair crews accountable — one connected system, five working modules.</p>
+  <p class="official">Pothole Detection Management System</p>
+  <div class="cta">
+    <button class="btn gold" id="startTour">▶ Start the live tour</button>
+    <a class="btn" href="#modules">Explore modules</a>
+  </div>
+
+  <div class="scene" aria-hidden="true">
+    <div class="sky-label">Live simulation · Car 1</div>
+    <div class="kerb"></div>
+    <div class="asphalt"></div>
+    <div class="lane"></div>
+    <div class="pothole"></div>
+    <svg class="car" viewBox="0 0 150 60">
+      <path d="M8 40 Q8 30 20 28 L44 26 L60 12 Q64 9 70 9 L104 9 Q110 9 114 13 L128 26 L140 29 Q146 31 146 38 L146 44 L8 44 Z" fill="#fbbf24"/>
+      <path d="M64 14 L102 14 Q106 14 108 17 L117 26 L56 26 Z" fill="#0d1628" opacity=".85"/>
+      <rect x="84" y="14" width="3" height="12" fill="#fbbf24"/>
+      <rect x="138" y="33" width="8" height="4" rx="2" fill="#fff7d1"/>
+      <rect x="6" y="34" width="5" height="4" rx="1" fill="#ef4444"/>
+      <rect x="66" y="44" width="22" height="3" rx="1.5" fill="#38bdf8"/>
+      <g class="wheel"><circle cx="38" cy="46" r="10" fill="#0b0f19"/><circle cx="38" cy="46" r="4" fill="#64748b"/><rect x="37" y="37" width="2" height="18" fill="#334155"/></g>
+      <g class="wheel"><circle cx="118" cy="46" r="10" fill="#0b0f19"/><circle cx="118" cy="46" r="4" fill="#64748b"/><rect x="117" y="37" width="2" height="18" fill="#334155"/></g>
+    </svg>
+    <div class="wave"></div><div class="wave w2"></div><div class="wave w3"></div>
+    <div class="toast"><div class="ic">!</div><div><b>Pothole detected</b><i>Alert sent to cars behind &amp; authority</i></div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat reveal"><b><span data-count="30">0</span> days</b><span>early pothole prediction</span></div>
+    <div class="stat reveal"><b><span data-count="2">0</span> km</b><span>radius for nearby hazard alerts</span></div>
+    <div class="stat reveal"><b><span data-count="2">0</span> languages</b><span>citizen reporting, Tamil &amp; English</span></div>
+    <div class="stat reveal"><b><span data-count="72">0</span> hrs</b><span>repair deadline for critical potholes</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" id="journey">
+    <div class="shead reveal">
+      <div class="kicker">The journey of a pothole</div>
+      <h2>Five stages. One closed loop.</h2>
+      <p>Every module owns one stage of a pothole's life — nothing repeated, nothing missed. Tap a stage to jump to it.</p>
+    </div>
+    <div class="journey" id="jtrack"><div class="track"><i></i></div></div>
+  </section>
+
+  <section id="modules">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="block" id="loop">
+    <div class="shead reveal">
+      <div class="kicker">How it works together</div>
+      <h2>Sensing, alerting and fixing — connected.</h2>
+    </div>
+    <div class="loop">
+      <div class="lcard reveal"><h4>Before the pothole</h4><p><b>RoadVision 3D</b> spots micro-cracks and predicts which roads will fail, so crews can seal them early at a fraction of the cost.</p></div>
+      <div class="lcard reveal"><h4>The moment it forms</h4><p><b>PotholeNet</b> detects the hit through the car's sensor and warns the cars behind. <b>RoadGuard</b> plots it on a live city map for everyone.</p></div>
+      <div class="lcard reveal"><h4>When sensors miss it</h4><p><b>Project PDM</b> lets any citizen report a pothole with a photo and routes it straight to the responsible authority.</p></div>
+      <div class="lcard reveal"><h4>Until it's fixed</h4><p><b>Bharat RoadGuard</b> assigns contractors, tracks repair deadlines and scores every ward, so nothing is left open.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="team">
+    <div class="shead reveal">
+      <div class="kicker">The people behind it</div>
+      <h2>Team 3</h2>
+    </div>
+    <div class="team" id="teamgrid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>RoadSense · Pothole Detection Management System</span><span>Team 3 · Design Thinking Project Expo · 2026</span></div></footer>
+
+<!-- full-screen module viewer -->
+<div class="viewer" id="viewer" aria-hidden="true">
+  <div class="vbar">
+    <button id="back">← Hub</button>
+    <div class="title" id="vtitle"></div>
+    <button id="prev" class="hide-sm">‹ Prev</button>
+    <button id="next">Next stage ›</button>
+    <a id="newtab" target="_blank" rel="noopener">Open ↗</a>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="fwrap">
+    <div class="loader" id="loader"><div></div></div>
+    <iframe id="frame" title="Module" allow="geolocation; camera; fullscreen"></iframe>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  predict:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>',
+  detect:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  citizen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4M9 8l2 2 4-4"/></svg>',
+  repair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+};
+
+const MODULES = [
+  { stage:"Predict", color:"var(--s1)", icon:"predict", name:"RoadVision 3D",
+    url:"https://kavinmugilff-commits.github.io/roadvision-3d/",
+    question:"Where will the next pothole form?",
+    points:["AI crack detection on road photos","Pothole birth prediction, 15–30 days ahead","3D digital twin of the road surface"],
+    demo:"Open the <b>Prediction</b> tab and move the rainfall slider to watch the risk score change." },
+  { stage:"Detect & Warn", color:"var(--s2)", icon:"detect", name:"PotholeNet",
+    url:"https://almairene.github.io/PotholeNet/",
+    question:"What happens the moment a car hits a pothole?",
+    points:["Under-car vibration sensor detects the hit","Car-to-car alert warns vehicles behind","Live sensor graph for each car"],
+    demo:"Click the road to drop a pothole, then turn <b>Driver alerts</b> off to see hits climb." },
+  { stage:"Fleet Map", color:"var(--s3)", icon:"map", name:"RoadGuard",
+    url:"https://almairene.github.io/RoadGUARD/#vehicle-network",
+    question:"Where are all the hazards right now?",
+    points:["Real city map with every reported pothole","Connected vehicle network with nearby alerts","Transparent risk score for each location"],
+    demo:"Press <b>Start simulation</b> and watch vehicles get alerts near reported potholes." },
+  { stage:"Citizen Report", color:"var(--s4)", icon:"citizen", name:"Project PDM",
+    url:"https://3pdm.vercel.app",
+    question:"How does a citizen report a pothole the sensors missed?",
+    points:["Photo and GPS complaint form, in Tamil or English","Auto-routes to CCMC, TN Highways or NHAI","Community warnings for fellow commuters"],
+    demo:"Switch to <b>தமிழ்</b>, then file a complaint and see which authority it routes to." },
+  { stage:"Repair & Accountability", color:"var(--s5)", icon:"repair", name:"Bharat RoadGuard",
+    url:"https://almairene.github.io/bharathroadguard/",
+    question:"Who fixes it, and how fast?",
+    points:["Contractor tickets with repair deadlines","Ward-by-ward performance scorecard","Road health trend over months"],
+    demo:"Open the <b>Contractor</b> and <b>Analytics</b> tabs to show the accountability loop." },
+];
+
+const TEAM = [
+  ["Ajai A J","715526112002","#fbbf24","#f59e0b"],
+  ["W Alma Irene","715526112004","#38bdf8","#6366f1"],
+  ["Boomish D","715526112010","#34d399","#0ea5e9"],
+  ["Kavin Mugil A","715526112023","#a78bfa","#ec4899"],
+  ["Poovitha S","715526112032","#fb923c","#ef4444"]
+];
+
+/* ---------- build journey, cards, team ---------- */
+const jtrack=document.getElementById('jtrack'), grid=document.getElementById('grid');
+MODULES.forEach((m,i)=>{
+  const s=document.createElement('button');
+  s.className='jstop'; s.style.setProperty('--c',m.color); s.style.setProperty('--i',i);
+  s.innerHTML=`<div class="jdot">${i+1}</div><small>${m.stage}</small>`;
+  s.onclick=()=>document.getElementById('m'+i).scrollIntoView({behavior:'smooth',block:'center'});
+  jtrack.appendChild(s);
+
+  const soon=!m.url, c=document.createElement('article');
+  c.className='card'+(soon?' soon':''); c.id='m'+i; c.style.setProperty('--c',m.color);
+  c.style.transitionDelay=(i%3)*0.1+'s';
+  c.innerHTML=`<div class="inner">
+    <div class="chead"><div class="icon">${ICONS[m.icon]}</div><div class="num">0${i+1}</div></div>
+    <div class="tag">Stage ${i+1} · ${m.stage}</div>
+    <h3>${m.name}</h3>
+    <p class="q">${m.question}</p>
+    <ul>${m.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+    ${m.demo?`<div class="demo">Try this: ${m.demo}</div>`:`<div class="soonbadge"><i></i> Coming soon</div>`}
+    <div class="btns">
+      <button class="cbtn primary" data-open="${i}">${soon?'Coming soon':'Launch module'}</button>
+      ${soon?'':`<a class="cbtn" href="${m.url}" target="_blank" rel="noopener">New tab ↗</a>`}
+    </div></div>`;
+  grid.appendChild(c);
+});
+const tg=document.getElementById('teamgrid');
+TEAM.forEach(([n,id,a1,a2],i)=>{
+  const ini=n.split(' ').filter(w=>w.length>1||n.split(' ').length<3).map(w=>w[0]).slice(0,2).join('');
+  const d=document.createElement('div'); d.className='member reveal'; d.style.transitionDelay=i*0.08+'s';
+  d.style.setProperty('--a1',a1); d.style.setProperty('--a2',a2);
+  d.innerHTML=`<div class="avatar">${ini}</div><b>${n}</b><span>${id}</span>`;
+  tg.appendChild(d);
+});
+
+/* ---------- scroll reveal + counters ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+  io.unobserve(e.target);
+}),{threshold:.15});
+document.querySelectorAll('.reveal,.card,.journey').forEach(el=>io.observe(el));
+function countUp(el){
+  const end=+el.dataset.count, t0=performance.now(), dur=1400;
+  (function tick(t){const p=Math.min((t-t0)/dur,1);el.textContent=Math.round(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0);
+}
+
+/* ---------- card spotlight follows cursor ---------- */
+grid.addEventListener('pointermove',e=>{
+  const c=e.target.closest('.card'); if(!c) return;
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px');
+});
+
+/* ---------- sticky nav border ---------- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>10),{passive:true});
+
+/* ---------- viewer ---------- */
+const viewer=document.getElementById('viewer'), frame=document.getElementById('frame'),
+      tabs=document.getElementById('tabs'), loader=document.getElementById('loader');
+const live=()=>MODULES.map((m,i)=>({...m,i})).filter(m=>m.url);
+let current=-1;
+frame.addEventListener('load',()=>loader.classList.add('hide'));
+
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('[data-open]'); if(!b) return;
+  viewer.style.setProperty('--ox',e.clientX+'px'); viewer.style.setProperty('--oy',e.clientY+'px');
+  openModule(+b.dataset.open);
+});
+document.getElementById('startTour').addEventListener('click',e=>{
+  viewer.style.setProperty('--ox',e.clientX+'px'); viewer.style.setProperty('--oy',e.clientY+'px');
+  openModule(live()[0].i);
+});
+
+function openModule(i){
+  const m=MODULES[i]; if(!m.url) return;
+  current=i;
+  viewer.style.setProperty('--c',m.color);
+  document.getElementById('vtitle').innerHTML=`<span>Stage ${i+1} · ${m.stage}</span> &nbsp;${m.name}`;
+  document.getElementById('newtab').href=m.url;
+  if(frame.src!==m.url){loader.classList.remove('hide'); frame.src=m.url;}
+  tabs.innerHTML='';
+  live().forEach(x=>{
+    const t=document.createElement('button');
+    t.textContent=`${x.i+1}. ${x.name}`; t.style.setProperty('--c',x.color);
+    if(x.i===i) t.className='on';
+    t.onclick=()=>openModule(x.i);
+    tabs.appendChild(t);
+  });
+  viewer.classList.add('open'); viewer.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  history.replaceState(null,'','#stage-'+(i+1));
+}
+function step(d){const L=live(),k=L.findIndex(x=>x.i===current);openModule(L[(k+d+L.length)%L.length].i)}
+function closeViewer(){
+  viewer.classList.remove('open'); viewer.setAttribute('aria-hidden','true');
+  document.body.style.overflow=''; history.replaceState(null,'',location.pathname);
+}
+document.getElementById('back').onclick=closeViewer;
+document.getElementById('next').onclick=()=>step(1);
+document.getElementById('prev').onclick=()=>step(-1);
+addEventListener('keydown',e=>{
+  if(!viewer.classList.contains('open')) return;
+  if(e.key==='Escape') closeViewer();
+  if(e.key==='ArrowRight') step(1);
+  if(e.key==='ArrowLeft') step(-1);
+});
+const h=location.hash.match(/stage-(\d)/); if(h) openModule(+h[1]-1);
+</script>
+</body>
+</html>
